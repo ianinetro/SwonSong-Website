@@ -35,16 +35,27 @@
     hotel: { shop: 'The Harbour Inn', place: 'Hotel and dining', date: '9 Dec 2026', lines: [['Room, 1 night', '102.00'], ['Breakfast', '18.00']], net: '100.00', vat: '20.00', rate: '20%', total: '120.00', cat: 'Accommodation', paid: 'Personal card' },
     train: { shop: 'Coastline Rail', place: 'Ticket office', date: '2 Dec 2026', lines: [['Day return', '38.60']], net: '38.60', vat: '0.00', rate: '0%', total: '38.60', cat: 'Travel', paid: 'Company card' },
   };
-  const demo = $('#demo');
-  if (demo) {
-    const show = id => {
-      const r = RECEIPTS[id], set = (k, v) => $$('[data-r=' + k + ']', demo).forEach(e => { e.textContent = v; });
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  // Calls work(element) the first time an element is well in view.
+  const onView = (els, work) => {
+    const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); work(e.target); } }), { threshold: 0.45 });
+    els.forEach(e => e && seen.observe(e));
+  };
+  const fill = (root, r) => {
+      const set = (k, v) => $$('[data-r=' + k + ']', root).forEach(e => { e.textContent = v; });
       for (const k of ['shop', 'place', 'date', 'cat', 'paid', 'rate']) set(k, r[k]);
       for (const k of ['net', 'vat', 'total']) set(k, '£' + r[k]);
-      $('#lines').replaceChildren(...r.lines.map(([a, b]) => { const p = document.createElement('p'); p.append(Object.assign(document.createElement('span'), { textContent: a }), Object.assign(document.createElement('span'), { textContent: b })); return p; }));
+      $('[data-lines]', root).replaceChildren(...r.lines.map(([a, b]) => { const p = document.createElement('p'); p.append(Object.assign(document.createElement('span'), { textContent: a }), Object.assign(document.createElement('span'), { textContent: b })); return p; }));
+  };
+  const demo = $('#demo');
+  if (demo) {
+    const read = () => { if (calm) return; demo.classList.remove('reading'); void demo.offsetWidth; demo.classList.add('reading'); };
+    const show = id => {
+      fill(demo, RECEIPTS[id]); read();
       $$('[data-show]').forEach(b => b.setAttribute('aria-pressed', b.dataset.show === id));
     };
     $$('[data-show]').forEach(b => b.addEventListener('click', () => show(b.dataset.show)));
+    onView([demo], read);
   }
 
   // ---- switching company ----
@@ -83,5 +94,29 @@
     });
     seek.addEventListener('input', () => { stop(); at = seek.value / 1000; draw(); });
     draw();
+    // Drives by itself once, the first time the map comes into view.
+    if (!calm) onView([road.closest('.map')], () => { if (!frame) { at = 0; play.click(); } });
   }
+
+  // ---- the phone at the top: one receipt after another ----
+  const scan = $('#scan'), pause = $('#pause');
+  if (scan && !calm) {
+    const order = ['fuel', 'hotel', 'train'], hold = $('#hold');
+    let paused = false, inView = true;
+    new IntersectionObserver(l => { inView = l.at(-1).isIntersecting; }).observe(scan);
+    const step = async (name, ms, text) => {
+      while (paused || !inView || document.hidden) await wait(200);
+      scan.dataset.step = name; if (text) hold.textContent = text; await wait(ms);
+    };
+    scan.classList.add('live'); scan.dataset.step = 'start'; pause.hidden = false;
+    pause.addEventListener('click', () => { paused = !paused; pause.classList.toggle('off', paused); pause.ariaLabel = paused ? 'Play animation' : 'Pause animation'; });
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % order.length) {
+        await step('start', 60, 'Looking for a receipt'); fill(scan, RECEIPTS[order[i]]);
+        await step('in', 950); await step('lock', 550, 'Hold steady'); await step('scan', 1550); await step('snap', 420, 'Got it');
+        await step('read', 3400); await step('out', 550);
+      }
+    })();
+  }
+  if (!calm) onView([...$$('.ways svg'), $('.sheet')], e => e.classList.add('go'));
 }
