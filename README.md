@@ -14,7 +14,8 @@ npx serve public
 ## Put it online (Cloudflare Pages)
 
 Connect this repository to a Cloudflare Pages project with no build command and
-`public` as the output directory. Every push to `main` then updates the site.
+`public` as the output directory. (`wrangler.toml` also
+sets this; its `name` must match the Pages project.) Every push to `main` then updates the site.
 Add your domain in the project's custom domains.
 
 ## Before you start selling
