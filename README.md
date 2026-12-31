@@ -37,4 +37,6 @@ address they lead to the pricing page, which says "Opening soon".
 
 The logo and colours follow the Expensilyst brand guidelines v1.1. The font is
 Manrope (licence in `public/fonts/OFL.txt`). Receipts, companies and amounts on
-the pages are invented examples.
+the pages are invented examples. The drive follows real roads from
+Brighton to Eastbourne (route by OSRM). The map is a drawing made from
+OpenStreetMap data; the credit under it must stay.

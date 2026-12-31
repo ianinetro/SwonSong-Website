@@ -97,3 +97,5 @@ footer{padding:56px max(5vw,20px) 40px}footer .in{display:flex;flex-wrap:wrap;ga
 .go .letter{animation:letter .9s cubic-bezier(.2,1.1,.4,1) .3s backwards}@keyframes letter{from{transform:translateY(74px)}}
 .go .file{animation:file .7s cubic-bezier(.2,1.2,.4,1) .4s backwards}@keyframes file{from{transform:translate(50px,-60px) rotate(9deg);opacity:0}}
 .sheet.go tbody tr{animation:rise .4s backwards}.sheet.go tr:nth-child(2){animation-delay:.15s}.sheet.go tr:nth-child(3){animation-delay:.3s}.sheet.go tr:nth-child(4){animation-delay:.45s}.sheet.go tr:nth-child(5){animation-delay:.75s}
+.names{font:700 15px Manrope,sans-serif;fill:#3c5563;text-anchor:middle;stroke:#ffffffd9;stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}.names .big{font-size:20px;fill:var(--navy)}.ctl small{display:block;font-weight:400;font-size:14px;color:#b4c6d1}.ctl>span{min-width:142px;line-height:1.35}
+@media(max-width:700px){.names{font-size:20px}.names .big{font-size:27px}}

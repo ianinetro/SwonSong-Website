@@ -78,14 +78,18 @@
   if (road && play) {
     const len = road.getTotalLength(), car = $('#car'), done = $('#done'), seek = $('#seek'), miles = $('#miles'), clock = $('#clock');
     done.style.strokeDasharray = len;
+    // Minutes on the road at every twentieth of the route, so the clock runs
+    // slower through town than on the A27. Then: where each road begins.
+    const MINUTES = [0.0, 4.6, 8.1, 11.1, 12.5, 13.8, 15.4, 16.7, 18.1, 19.6, 21.2, 22.8, 24.7, 26.7, 28.5, 30.3, 32.3, 34.8, 37.1, 40.2, 43.3], ROADS = [[0, 'A270'], [0.155, 'A27'], [0.819, 'A2270']];
     let at = 0.62, last = 0, frame = 0;
     const draw = () => {
-      const p = road.getPointAtLength(len * at), m = Math.round(8 * 60 + 12 + at * 43);
+      const p = road.getPointAtLength(len * at), i = Math.min(19, Math.floor(at * 20)), m = Math.floor(8 * 60 + 12 + MINUTES[i] + (MINUTES[i + 1] - MINUTES[i]) * (at * 20 - i));
+      $('#on').textContent = 'On the ' + ROADS.findLast(x => x[0] <= at)[1];
       car.setAttribute('transform', `translate(${p.x} ${p.y})`); done.style.strokeDashoffset = len * (1 - at);
-      miles.textContent = (23.4 * at).toFixed(1); clock.textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); seek.value = Math.round(at * 1000);
+      miles.textContent = (23.7 * at).toFixed(1); clock.textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); seek.value = Math.round(at * 1000);
     };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; play.textContent = 'Play drive'; };
-    const step = t => { at = Math.min(1, at + (t - last) / 7000); last = t; draw(); if (at < 1) frame = requestAnimationFrame(step); else stop(); };
+    const step = t => { at = Math.min(1, at + (t - last) / 10000); last = t; draw(); if (at < 1) frame = requestAnimationFrame(step); else stop(); };
     play.addEventListener('click', () => {
       if (frame) return stop();
       if (at >= 1) at = 0;
